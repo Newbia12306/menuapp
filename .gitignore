@@ -1,0 +1,66 @@
+# ==================== Java��Ŀ ====================
+target/
+*.jar
+*.war
+*.ear
+*.class
+build/
+out/
+gradle/
+gradlew
+gradlew.bat
+
+# ==================== Node.js��Ŀ ====================
+node_modules/
+dist/
+build/
+.next/
+.nuxt/
+*.log
+.npm
+.pnpm
+.yarn/
+.yarn.lock
+
+# ==================== Docker ====================
+*.tar
+*.tar.gz
+*.tgz
+
+# ==================== IDE�ͱ༭�� ====================
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+.settings/
+.classpath
+.project
+nbproject/
+
+# ==================== ϵͳ�ļ� ====================
+.DS_Store
+Thumbs.db
+Desktop.ini
+.BIN/
+
+# ==================== �������� ====================
+.env
+.env.*
+!.env.example
+.env.local
+
+# ==================== ���ݿ� ====================
+*.db
+*.sqlite
+data/
+
+# ==================== ��־ ====================
+*.log
+logs/
+
+# ==================== ��ʱ�ļ� ====================
+*.tmp
+*.temp
+*.swp
+*~
+*.bak

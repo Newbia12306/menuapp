@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width = device-width,initial-scale = 1.0">
+    <title> 添加新菜品</title>
+    <link rel="stylesheet" href="/addDishPage.css">
+    <script src="auth.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div style="text-align: center; margin: 20px 0;">
+            <a href="index.html"
+                style="padding: 10px 20px; background: #28a745; color: white; text-decoration: none; border-radius: 4px;">
+                返回菜单
+            </a>
+        </div>
+        <div id="message" class="message"></div>
+        <div class="form-group">
+            <label for="dishName">菜品名称：</label>
+            <input type="text" id="dishName" placeholder="请输入菜品名称">
+        </div>
+
+        <div class="form-group">
+            <label for="spicyLevel">辣度：</label>
+            <select id="spicyLevel">
+                <option value="">请选择辣度</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <div class="checkbox-group">
+                <input type="checkbox" id="isSignature">
+                <label for="isSignature" style="display:inline;font-weight:normal;">设为招牌菜</label>
+            </div>
+        </div>
+        <button onclick="addDish()">添加菜品</button>
+
+        <div style="margin: 20px 0; text-align: right;">
+            <button id="batchDeleteBtn" onclick="enterBatchDeleteMode()"
+                style="padding: 8px 16px; background: #dc3545; color: white; border: none; border-radius: 4px;">
+                批量删除
+            </button>
+        </div>
+
+        <div class="dishes-list">
+            <h3>当前菜单列表</h3>
+            <div id="dishesList"></div>
+
+            <!-- 批量删除操作栏（默认隐藏） -->
+            <div id="batchActionBar" class="hidden">
+                <p style="margin: 0 0 15px 0; font-weight: bold;">已选择 <span id="selectedCount">0</span> 个菜品</p>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button onclick="confirmBatchDelete()"
+                        style="padding: 8px 20px; background: #dc3545; color: white; border: none; border-radius: 4px;">
+                        确定删除
+                    </button>
+                    <button onclick="cancelBatchDelete()"
+                        style="padding: 8px 20px; background: #6c757d; color: white; border: none; border-radius: 4px;">
+                        取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let selectedDishes = new Set();
+        let isBatchDeleteMode = false;
+
+        function showBatchActionBar() {
+            document.getElementById('batchActionBar')?.classList.replace('hidden', 'visible');
+            document.getElementById('batchDeleteBtn')?.classList.add('hidden');
+            updateSelectedCount();
+        }
+        function hideBatchActionBar() {
+            document.getElementById('batchActionBar')?.classList.replace('visible', 'hidden');
+            document.getElementById('batchDeleteBtn')?.classList.replace('hidden', 'inline-visible');
+        }
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            const isValid = await validateToken();
+            if (isValid) {
+                loadSpicyLevels();
+                loadDishes();
+            }
+        });
+
+        // 加载辣度选项
+        async function loadSpicyLevels() {
+            try {
+                const response = await authFetch('/api/dishes/spicy-levels');
+                const spicyLevels = await response.json();
+
+                const spicySelect = document.getElementById('spicyLevel');
+                spicyLevels.forEach(level => {
+                    const option = document.createElement('option');
+                    option.value = level;
+                    option.textContent = getSpicyDisplayName(level);
+                    spicySelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error('加载辣度选项失败:', error);
+            }
+        }
+
+        // 获取辣度的中文显示名称
+        function getSpicyDisplayName(level) {
+            const spicyNames = {
+                'NOT_SPICY': '不辣',
+                'MEDIUM_SPICY': '中辣',
+                'EXTRA_SPICY': '重辣'
+            };
+            return spicyNames[level] || level;
+        }
+
+        // 获取辣度图标
+        function getSpicyIcons(spicyLevel) {
+            const icons = {
+                'NOT_SPICY': '',
+                'MEDIUM_SPICY': '🌶️',
+                'EXTRA_SPICY': '🌶️🌶️'
+            };
+            return icons[spicyLevel] || '';
+        }
+
+        loadDishes();
+
+        function showMessage(msg, type = 'success') {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = msg;
+            messageDiv.className = `message show ${type}`;
+
+            setTimeout(() => {
+                messageDiv.textContent = '';
+                messageDiv.className = 'message';
+            }, 2000);
+        }
+
+        async function addDish() {
+            const dishName = document.getElementById('dishName').value.trim();
+            const spicyLevel = document.getElementById('spicyLevel').value;
+            const isSignature = document.getElementById('isSignature').checked;
+            if (!dishName) {
+                showMessage('请输入菜品名称！');
+                return;
+            }
+            if (dishName.length < 4 || dishName.length > 20) {
+                showMessage('菜品名称长度要在4到20个字之间');
+                return;
+            }
+            if (/\d/.test(dishName)) {
+                showMessage('菜品名称不能包含数字');
+                return;
+            }
+            if (!spicyLevel) {
+                showMessage('请选择辣度');
+                return;
+            }
+            try {
+                const response = await authFetch('/api/dishes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: dishName,
+                        spicy: spicyLevel,
+                        isSignature: isSignature
+                    })
+                });
+                const result = await response.text();
+                alert(result);
+                document.getElementById('dishName').value = '';
+                document.getElementById('spicyLevel').value = '';
+                document.getElementById('isSignature').checked = false;
+                loadDishes();
+            } catch (error) {
+                alert('添加失败');
+            }
+        }
+        function enterBatchDeleteMode() {
+            isBatchDeleteMode = true;
+            loadDishes();
+            showBatchActionBar();
+        }
+        function toggleDishSelection(dishId, isChecked) {
+            isChecked ? selectedDishes.add(dishId) : selectedDishes.delete(dishId);
+            updateSelectedCount();
+        }
+        function toggleSelectAll(checkbox) {
+            const checkboxes = document.querySelectorAll('.dish-checkbox');
+            if (checkbox.checked) {
+                checkboxes.forEach(cb => {
+                    cb.checked = true;
+                    selectedDishes.add(parseInt(cb.value));
+                });
+            } else {
+                checkboxes.forEach(cb => cb.checked = false);
+                selectedDishes.clear();
+            }
+            updateSelectedCount();
+        }
+        function updateSelectedCount() {
+            const selectedCount = document.getElementById('selectedCount');
+            if (selectedCount) {
+                selectedCount.textContent = selectedDishes.size;
+            }
+        }
+        function closeEdit() {
+            const modal = document.getElementById('editModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        async function editDish(dishId) {
+            try {
+                // 获取菜品详情
+                const response = await authFetch(`/api/dishes/${dishId}`);
+                const dish = await response.json();
+
+                // 先移除可能已存在的模态框
+                const existingModal = document.getElementById('editModal');
+                if (existingModal) {
+                    existingModal.remove();
+                }
+
+                // 创建编辑表单
+                const editForm = `
+            <div style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); display:flex; justify-content:center; align-items:center; z-index:1000;">
+                <div style="background:white; padding:20px; border-radius:8px; width:300px;">
+                    <h3 style="margin-top:0;">编辑菜品</h3>
+                    <div style="margin-bottom:10px;">
+                        <label>菜品名称：</label>
+                        <input type="text" id="editName" value="${dish.name}" style="width:100%; padding:8px; margin-top:5px;">
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <label>辣度：</label>
+                        <select id="editSpicy" style="width:100%; padding:8px; margin-top:5px;">
+                            <option value="NOT_SPICY" ${dish.spicy === 'NOT_SPICY' ? 'selected' : ''}>不辣</option>
+                            <option value="MEDIUM_SPICY" ${dish.spicy === 'MEDIUM_SPICY' ? 'selected' : ''}>中辣</option>
+                            <option value="EXTRA_SPICY" ${dish.spicy === 'EXTRA_SPICY' ? 'selected' : ''}>重辣</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom:15px;">
+                        <input type="checkbox" id="editSignature" ${dish.isSignature ? 'checked' : ''}>
+                        <label for="editSignature" style="margin-left:5px;">设为招牌菜</label>
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <button onclick="saveEdit(${dishId})" style="flex:1; padding:8px; background:#28a745; color:white; border:none; border-radius:4px;">保存</button>
+                        <button onclick="closeEdit()" style="flex:1; padding:8px; background:#6c757d; color:white; border:none; border-radius:4px;">取消</button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+                // 添加到页面
+                const modal = document.createElement('div');
+                modal.id = 'editModal';
+                modal.innerHTML = editForm;
+                document.body.appendChild(modal);
+
+            } catch (error) {
+                console.error('编辑失败', error);
+                showMessage('编辑失败: ' + error.message, 'error');
+            }
+        }
+        async function confirmBatchDelete() {
+            const selectedIds = Array.from(selectedDishes);
+
+            if (selectedIds.length === 0) {
+                showMessage('请选择要删除的菜品', 'error');
+                return;
+            }
+            if (!confirm(`确定要删除选中的${selectedIds.length}个菜品吗？ 此操作可以撤回`)) {
+                return;
+            }
+            try {
+                const response = await authFetch('/api/dishes/batch-delete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        ids: selectedIds
+                    })
+                });
+                if (response.ok) {
+                    const result = await response.text();
+                    showMessage(result);
+                    cancelBatchDelete();
+                    loadDishes();
+                } else {
+                    const errorText = await response.text();
+                    showMessage('删除失败：' + errorText, 'error');
+                }
+            } catch (error) {
+                console.error('批量删除失败', error);
+                showMessage('批量删除失败');
+            }
+        }
+        function cancelBatchDelete() {
+            isBatchDeleteMode = false;
+            selectedDishes.clear();
+            hideBatchActionBar();
+            loadDishes();
+        }
+        async function saveEdit(dishId) {
+            try {
+                const token = localStorage.getItem('token');
+                const name = document.getElementById('editName').value.trim();
+                const spicy = document.getElementById('editSpicy').value;
+                const isSignature = document.getElementById('editSignature').checked;
+
+                // 验证
+                if (!name) {
+                    alert('请输入菜品名称');
+                    return;
+                }
+                if (name.length < 4 || name.length > 20) {
+                    alert('菜品名称长度要在4到20个字之间');
+                    return;
+                }
+                if (/\d/.test(name)) {
+                    alert('菜品名称不能包含数字');
+                    return;
+                }
+                if (!spicy) {
+                    alert('请选择辣度');
+                    return;
+                }
+
+                const response = await authFetch(`/api/dishes/${dishId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        spicy: spicy,
+                        isSignature: isSignature
+                    })
+                });
+
+                if (response.ok) {
+                    showMessage('菜品更新成功');
+                    closeEdit();
+                    loadDishes();
+                } else {
+                    const errorData = await response.json();
+                    showMessage('更新失败: ' + (errorData.error || '未知错误'), 'error');
+                }
+            } catch (error) {
+                console.error('保存失败', error);
+                showMessage('保存失败: ' + error.message, 'error');
+            }
+        }
+
+        async function loadDishes() {
+            try {
+                const response = await authFetch('/api/dishes/all');
+                const result = await response.json();
+                console.log('API Response:', result);
+                const dishes = result.data || [];
+
+                const dishesList = document.getElementById('dishesList');
+
+                if (isBatchDeleteMode) {
+                    dishesList.innerHTML = `
+                        <div style="margin-bottom: 15px; padding: 12px; background: #e9ecef; border-radius: 6px;">
+                            <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)">
+                            <label for="selectAll" style="margin-left: 8px; font-weight: bold; color: #495057;">全选</label>
+                        </div>
+                    `;
+
+                    dishesList.innerHTML += dishes.map(dish => `
+                        <div class="dish-item" style="display: flex; align-items: center; padding: 10px; border-bottom: 1px solid #dee2e6;">
+                            <div style="margin-right: 15px;">
+                                <input type="checkbox" class="dish-checkbox" value="${dish.id}" 
+                                       onchange="toggleDishSelection(${dish.id}, this.checked)"
+                                       style="width: 18px; height: 18px;">
+                            </div>
+                            <div style="flex: 1; font-size: 16px; font-weight: 500;">
+                                ${dish.name}
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    dishesList.innerHTML = dishes.map(dish => `
+                    <div class = "dish-item">
+                        <div class = "dish-name">${dish.name}</div>
+                        <div class = "dish-attributes">
+                            ${dish.isSignature ? '<span class = "signature-badge">招牌菜</span>' : ''}
+                            <span class="spicy-icons" title="${getSpicyDisplayName(dish.spicy)}">${getSpicyIcons(dish.spicy)}</span>
+                            <div class="dish-actions">
+                                <button class="edit-btn" onclick="editDish(${dish.id})" title="编辑菜品">
+                                    编辑
+                                </button>
+                                <button class="delete-btn" onclick ="deleteDish(${dish.id})" title="删除菜品">
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+                    </div> 
+                `).join('');
+                }
+            } catch (error) {
+                console.error('加载失败', error);
+                const dishesList = document.getElementById('dishesList');
+            }
+        }
+
+        async function deleteDish(dishId) {
+            if (!confirm('确定要删除吗')) {
+                return;
+            }
+
+            try {
+                const response = await authFetch(`/api/dishes/${dishId}`, {
+                    method: 'DELETE'
+                });
+                if (response.ok) {
+                    showMessage('菜品删除成功');
+                    loadDishes();
+                }
+            } catch (error) {
+                console.error('删除失败', error);
+            }
+        }
+
+    </script>
+</body>
+
+</html>

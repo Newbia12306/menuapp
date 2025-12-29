@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title> 点菜</title>
+    <link rel="stylesheet" href="/sheet.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>请点菜</h1>
+            <a href="index.html" class="button">返回菜单</a>
+        </header>
+        <div class="selected-dishes">
+            <h3>已点菜品：</h3>
+            <div id="selectedList" class="selected-list">
+            </div>
+        </div>
+
+        <div class="dish-button-container">
+            <h3>点击选择菜品：</h3>
+            <div id="dishButtonsContainer" class="dish-buttons">
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="button" class="button" onclick="window.location.href='index.html'">
+                取消
+            </button>
+        </div>
+    </div>
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (!localStorage.getItem('token')) {
+                window.location.href = '/login.html';
+            } else {
+                // 加载页面内容
+                loadPageData();
+            }
+        });
+
+        async function loadAvailableDishes() {
+            try {
+                const response = await fetch('/api/menu/dishes');
+                const dishes = await response.json();
+
+                const dishButtonsContainer = document.getElementById('dishButtonsContainer');
+                dishButtonsContainer.innerHTML = '';
+
+                dishes.forEach(dish => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'dish-btn';
+                    button.textContent = dish.name;
+                    button.onclick = () => addDishToOrder(dish.name);
+                    dishButtonsContainer.appendChild(button);
+                });
+            } catch (error) {
+                console.error('加载菜品失败：', error);
+            }
+        }
+
+        async function addDishToOrder(dishName) {
+            try {
+                const response = await fetch('/api/menu/order', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(dishName)
+                });
+
+                if (response.ok) {
+                    loadOrderedDishes();
+                }
+            } catch (error) {
+                alert('添加菜品失败');
+            }
+        }
+
+        async function loadOrderedDishes() {
+            try {
+                const response = await fetch('/api/menu/ordered-dishes');
+                const dishes = await response.json();
+
+                const selectedList = document.getElementById('selectedList');
+
+                if (dishes.length === 0) {
+                    selectedList.innerHTML = '<p class = "no-dishes">暂无已点菜品</p>';
+                    return;
+                }
+
+                selectedList.innerHTML = '';
+                dishes.forEach(dish => {
+                    const dishItem = document.createElement('div');
+                    dishItem.className = 'selected-dish-item';
+                    dishItem.innerHTML = `
+                    <span> ${dish}</span>
+                    <button type = "button" class = "remove-btn"
+                    onclick="removeDish('${dish}')"> ×</button>
+                    `;
+                    selectedList.appendChild(dishItem);
+                });
+            } catch (error) {
+                console.error('加载已点菜品失败：', error);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            loadAvailableDishes();
+            loadOrderedDishes();
+        });
+
+
+
+    </script>
+</body>
+
+</html>

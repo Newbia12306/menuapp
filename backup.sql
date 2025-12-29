@@ -1,0 +1,532 @@
+--
+-- PostgreSQL database dump
+--
+
+-- Dumped from database version 17.6
+-- Dumped by pg_dump version 17.1
+
+-- Started on 2025-12-22 16:28:40
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- TOC entry 220 (class 1259 OID 16453)
+-- Name: databasechangelog; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.databasechangelog (
+    id character varying(255) NOT NULL,
+    author character varying(255) NOT NULL,
+    filename character varying(255) NOT NULL,
+    dateexecuted timestamp without time zone NOT NULL,
+    orderexecuted integer NOT NULL,
+    exectype character varying(10) NOT NULL,
+    md5sum character varying(35),
+    description character varying(255),
+    comments character varying(255),
+    tag character varying(255),
+    liquibase character varying(20),
+    contexts character varying(255),
+    labels character varying(255),
+    deployment_id character varying(10)
+);
+
+
+ALTER TABLE public.databasechangelog OWNER TO postgres;
+
+--
+-- TOC entry 221 (class 1259 OID 16458)
+-- Name: databasechangeloglock; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.databasechangeloglock (
+    id integer NOT NULL,
+    locked boolean NOT NULL,
+    lockgranted timestamp without time zone,
+    lockedby character varying(255)
+);
+
+
+ALTER TABLE public.databasechangeloglock OWNER TO postgres;
+
+--
+-- TOC entry 218 (class 1259 OID 16411)
+-- Name: menu; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.menu (
+    id integer NOT NULL,
+    name character varying(255) NOT NULL,
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    spicy character varying(50),
+    is_signature boolean,
+    is_deleted boolean DEFAULT false
+);
+
+
+ALTER TABLE public.menu OWNER TO postgres;
+
+--
+-- TOC entry 217 (class 1259 OID 16410)
+-- Name: menu_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.menu_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.menu_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 4922 (class 0 OID 0)
+-- Dependencies: 217
+-- Name: menu_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.menu_id_seq OWNED BY public.menu.id;
+
+
+--
+-- TOC entry 219 (class 1259 OID 16432)
+-- Name: users; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.users (
+    id character varying NOT NULL,
+    password character varying(255) NOT NULL,
+    CONSTRAINT chk_password_length CHECK ((length((password)::text) >= 8))
+);
+
+
+ALTER TABLE public.users OWNER TO postgres;
+
+--
+-- TOC entry 4754 (class 2604 OID 16414)
+-- Name: menu id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.menu ALTER COLUMN id SET DEFAULT nextval('public.menu_id_seq'::regclass);
+
+
+--
+-- TOC entry 4915 (class 0 OID 16453)
+-- Dependencies: 220
+-- Data for Name: databasechangelog; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.databasechangelog (id, author, filename, dateexecuted, orderexecuted, exectype, md5sum, description, comments, tag, liquibase, contexts, labels, deployment_id) FROM stdin;
+1	you	db/changelog/db.changelog-master.yaml	2025-12-19 17:40:39.83006	1	EXECUTED	9:6a68455a2c7f71d76609a01bf5a61983	sql		\N	4.31.1	\N	\N	6137239124
+\.
+
+
+--
+-- TOC entry 4916 (class 0 OID 16458)
+-- Dependencies: 221
+-- Data for Name: databasechangeloglock; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.databasechangeloglock (id, locked, lockgranted, lockedby) FROM stdin;
+1	f	\N	\N
+\.
+
+
+--
+-- TOC entry 4913 (class 0 OID 16411)
+-- Dependencies: 218
+-- Data for Name: menu; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.menu (id, name, created_at, spicy, is_signature, is_deleted) FROM stdin;
+2	油炸米饭拼盘	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+3	油炸面条卷	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+4	白灼猪肉丝	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+5	酱爆鸡肉粥	2025-11-01 11:35:17.577806	NOT_SPICY	t	f
+6	椒盐鸡翅煲	2025-11-01 11:35:17.577806	EXTRA_SPICY	t	f
+7	宫保猪肉配鸡翅饭	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+8	宫保贝类配面条丝	2025-11-01 11:35:17.577806	NOT_SPICY	t	f
+9	清蒸青菜块	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+10	水煮猪肉粥	2025-11-01 11:35:17.577806	NOT_SPICY	t	f
+11	椒盐米饭配豆腐球	2025-11-01 11:35:17.577806	EXTRA_SPICY	t	f
+12	铁板面条球	2025-11-01 11:35:17.577806	NOT_SPICY	t	f
+13	鱼香蘑菇配猪肉汤	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+14	水煮鸡蛋配羊肉饭	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+15	糖醋鱼肉球	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+17	香辣虾仁配猪肉	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+18	椒盐鸡翅片	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+19	糖醋贝类块	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+20	酱爆螃蟹卷	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+21	清蒸鱼肉配猪肉煲	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+22	椒盐土豆配螃蟹卷	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+23	麻辣面条饭	2025-11-01 11:35:17.577806	NOT_SPICY	t	f
+24	麻辣羊肉面	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+25	蒜蓉面条煲	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+26	白灼贝类片	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+27	鱼香面条丝	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+28	鱼香蘑菇配鸭肉卷	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+29	糖醋青菜球	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+30	水煮鸡蛋拼盘	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+31	椒盐鱼肉卷	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+32	水煮茄子配螃蟹球	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+33	爆炒青菜配贝类饭	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+34	蒜蓉土豆配面条饼	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+35	爆炒土豆块	2025-11-01 11:35:17.577806	NOT_SPICY	f	t
+36	糖醋鸡翅配猪肉块	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+37	凉拌牛肉丝	2025-11-01 11:35:17.577806	NOT_SPICY	t	f
+38	红烧羊肉汤	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+39	葱爆虾仁饼	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+40	红烧面条饼	2025-11-01 11:35:17.577806	MEDIUM_SPICY	t	f
+41	水煮螃蟹煲	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+42	水煮鸡翅	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+43	蒜蓉鸡翅面	2025-11-01 11:35:17.577806	NOT_SPICY	t	f
+44	红烧土豆块	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+45	糖醋米饭配蘑菇块	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+46	宫保虾仁配蘑菇饭	2025-11-01 11:35:17.577806	MEDIUM_SPICY	t	f
+47	干煸蘑菇面	2025-11-01 11:35:17.577806	EXTRA_SPICY	t	f
+48	葱爆排骨丝	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+49	酱爆螃蟹配鸭肉块	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+50	爆炒牛肉块	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+51	油炸茄子球	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+52	红烧土豆	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+53	爆炒鸡肉配贝类块	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+54	干煸豆腐配羊肉煲	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+55	鱼香蘑菇配鸡蛋块	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+56	红烧米饭拼盘	2025-11-01 11:35:17.577806	MEDIUM_SPICY	t	f
+57	麻辣羊肉块	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+58	葱爆鸡蛋饼	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+59	干煸豆腐配羊肉粥	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+60	清蒸鸡蛋配米饭丝	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+61	油炸面条片	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+62	宫保鱼肉面	2025-11-01 11:35:17.577806	MEDIUM_SPICY	t	f
+63	宫保米饭配土豆饼	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+64	油炸鸡蛋配虾仁饼	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+65	蒜蓉土豆配鸭肉球	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+66	鱼香鸡蛋配豆腐煲	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+67	酱爆土豆面	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+68	爆炒青菜配蘑菇面	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+69	水煮螃蟹	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+70	香辣鸡蛋块	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+71	葱爆鱼肉卷	2025-11-01 11:35:17.577806	NOT_SPICY	t	f
+72	凉拌土豆粥	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+73	油炸排骨配鱼肉	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+74	铁板牛肉块	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+75	鱼香豆腐丝	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+76	红烧猪肉配鸡蛋面	2025-11-01 11:35:17.577806	EXTRA_SPICY	t	f
+77	麻辣米饭粥	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+78	铁板羊肉汤	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	t
+79	葱爆鱼肉配牛肉球	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+80	红烧虾仁拼盘	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+81	油炸茄子片	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	t
+82	清蒸米饭块	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+83	香辣鱼肉汤	2025-11-01 11:35:17.577806	NOT_SPICY	f	f
+84	水煮螃蟹卷	2025-11-01 11:35:17.577806	MEDIUM_SPICY	t	f
+85	鱼香土豆配猪肉片	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+86	铁板蘑菇片	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+87	红烧豆腐汤	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+88	香辣青菜粥	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+89	水煮鸭肉饭	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+90	糖醋面条汤	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+91	爆炒土豆煲	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+92	糖醋猪肉配茄子粥	2025-11-01 11:35:17.577806	NOT_SPICY	t	t
+93	红烧鱼肉丝	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	t
+94	爆炒鸭肉配豆腐拼盘	2025-11-01 11:35:17.577806	MEDIUM_SPICY	t	f
+95	酱爆鸡蛋片	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+96	油炸蘑菇配土豆丝	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+97	宫保羊肉卷	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+98	鱼香鸭肉饼	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	f
+99	油炸虾仁配青菜拼盘	2025-11-01 11:35:17.577806	EXTRA_SPICY	f	f
+100	麻辣鸡肉饼	2025-11-01 11:35:17.577806	MEDIUM_SPICY	t	f
+101	酱爆米饭粥	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+102	葱爆牛肉片	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+103	香辣土豆	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+16	蒜蓉鸡翅汤	2025-11-01 11:35:17.577806	MEDIUM_SPICY	f	t
+104	爆炒虾仁拼盘	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+105	油炸青菜汤	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+106	糖醋鸭肉面	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+107	铁板米饭配鸭肉粥	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+108	清蒸牛肉卷	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+109	糖醋米饭粥	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+110	椒盐青菜汤	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+111	白灼贝类配排骨汤	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+112	爆炒牛肉片	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+113	糖醋虾仁配排骨面	2025-11-01 11:35:17.58826	NOT_SPICY	t	f
+114	清蒸猪肉块	2025-11-01 11:35:17.58826	EXTRA_SPICY	t	f
+115	糖醋面条配鸡肉饭	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+116	葱爆茄子配猪肉饼	2025-11-01 11:35:17.58826	NOT_SPICY	t	f
+117	宫保面条配鸡肉面	2025-11-01 11:35:17.58826	MEDIUM_SPICY	t	f
+118	椒盐豆腐	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+119	清蒸排骨卷	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+120	铁板排骨片	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+121	铁板猪肉配鸡蛋汤	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+122	红烧虾仁面	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+123	水煮螃蟹球	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+124	油炸牛肉饭	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+125	酱爆鱼肉丝	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+126	红烧茄子配鸡翅煲	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+127	酱爆青菜	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+128	椒盐米饭汤	2025-11-01 11:35:17.58826	NOT_SPICY	t	f
+129	凉拌蘑菇丝	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+130	蒜蓉排骨块	2025-11-01 11:35:17.58826	NOT_SPICY	t	f
+131	白灼鸡肉配蘑菇汤	2025-11-01 11:35:17.58826	MEDIUM_SPICY	t	f
+132	凉拌鱼肉拼盘	2025-11-01 11:35:17.58826	NOT_SPICY	t	f
+133	麻辣鸡蛋	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+134	爆炒鸡翅卷	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+135	干煸虾仁配米饭汤	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+136	油炸鸡蛋配青菜汤	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+137	铁板青菜球	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+138	糖醋鱼肉丝	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+139	麻辣羊肉粥	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+140	清蒸茄子卷	2025-11-01 11:35:17.58826	EXTRA_SPICY	t	f
+141	酱爆米饭卷	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+142	红烧鸭肉配鸡翅球	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	t
+143	凉拌贝类面	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+144	香辣鸡翅拼盘	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+145	鱼香贝类饼	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+146	白灼羊肉片	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+147	葱爆排骨	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	t
+148	铁板鱼肉片	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+149	爆炒牛肉配羊肉片	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+150	水煮土豆卷	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+151	油炸土豆饼	2025-11-01 11:35:17.58826	EXTRA_SPICY	t	f
+152	水煮茄子饭	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+153	宫保猪肉配蘑菇汤	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+154	白灼鸡翅配面条块	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+155	葱爆羊肉粥	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+156	椒盐贝类配鱼肉拼盘	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+157	麻辣蘑菇配青菜片	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+158	凉拌牛肉球	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+159	凉拌鱼肉配猪肉球	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+160	凉拌土豆卷	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+161	蒜蓉豆腐配虾仁丝	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	t
+162	鱼香羊肉饼	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+163	水煮鸭肉	2025-11-01 11:35:17.58826	EXTRA_SPICY	t	f
+164	水煮面条配鸭肉	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+165	麻辣鸭肉面	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+166	红烧鸭肉饭	2025-11-01 11:35:17.58826	MEDIUM_SPICY	t	f
+167	葱爆鸭肉配虾仁	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+168	水煮鸡翅块	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+169	凉拌羊肉面	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+170	干煸牛肉面	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+171	白灼排骨拼盘	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+172	干煸鸡肉饭	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+173	干煸鸭肉丝	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+174	爆炒虾仁煲	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+175	红烧面条片	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+176	凉拌鸭肉配螃蟹	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+177	宫保羊肉煲	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+178	椒盐茄子球	2025-11-01 11:35:17.58826	NOT_SPICY	t	f
+179	蒜蓉羊肉片	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+180	干煸排骨煲	2025-11-01 11:35:17.58826	MEDIUM_SPICY	t	f
+181	清蒸鸡蛋配蘑菇片	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+182	清蒸茄子球	2025-11-01 11:35:17.58826	NOT_SPICY	f	t
+183	糖醋土豆配米饭粥	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+184	油炸鸭肉丝	2025-11-01 11:35:17.58826	EXTRA_SPICY	t	f
+185	麻辣鸡肉配螃蟹拼盘	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+186	葱爆牛肉饼	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+187	椒盐螃蟹配鸡翅	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+188	宫保茄子配贝类汤	2025-11-01 11:35:17.58826	NOT_SPICY	t	f
+189	椒盐豆腐球	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+190	麻辣鸡翅卷	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+191	蒜蓉牛肉配鸡翅	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+192	油炸鸡肉粥	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+193	爆炒鱼肉饼	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+194	蒜蓉鸭肉拼盘	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+195	水煮青菜汤	2025-11-01 11:35:17.58826	EXTRA_SPICY	f	f
+196	清蒸牛肉粥	2025-11-01 11:35:17.58826	MEDIUM_SPICY	t	f
+197	白灼鸡肉卷	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+198	干煸排骨拼盘	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+199	清蒸猪肉饭	2025-11-01 11:35:17.58826	NOT_SPICY	f	f
+200	凉拌鸡蛋煲	2025-11-01 11:35:17.58826	MEDIUM_SPICY	f	f
+201	白灼鸭肉饭	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+202	麻辣鸡翅面	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+203	凉拌鸭肉块	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+204	红烧鱼肉饼	2025-11-01 11:35:17.593025	NOT_SPICY	t	f
+205	干煸豆腐面	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+206	葱爆牛肉汤	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+207	宫保鸡蛋拼盘	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+208	凉拌土豆面	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+209	宫保鱼肉丝	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+210	宫保牛肉	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+211	蒜蓉鸡翅配牛肉块	2025-11-01 11:35:17.593025	MEDIUM_SPICY	t	f
+212	油炸青菜配豆腐汤	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+213	水煮面条块	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+214	葱爆蘑菇面	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+215	椒盐鸡翅面	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+216	水煮螃蟹配排骨汤	2025-11-01 11:35:17.593025	MEDIUM_SPICY	t	f
+217	酱爆虾仁面	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+218	麻辣蘑菇配猪肉粥	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+219	铁板虾仁配面条丝	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+220	香辣茄子配蘑菇块	2025-11-01 11:35:17.593025	EXTRA_SPICY	t	f
+221	凉拌鸭肉面	2025-11-01 11:35:17.593025	MEDIUM_SPICY	t	f
+222	白灼面条丝	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+223	糖醋土豆	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+224	宫保蘑菇球	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	t
+225	蒜蓉土豆	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+226	椒盐蘑菇配青菜球	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+227	油炸贝类配排骨片	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+228	清蒸米饭配鸡肉拼盘	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+229	香辣鸡蛋配贝类煲	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+230	麻辣猪肉面	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+231	宫保青菜卷	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+232	油炸牛肉煲	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+233	香辣鸡翅配螃蟹	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+234	油炸豆腐球	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+235	油炸豆腐卷	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+236	香辣鸭肉片	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+237	水煮茄子	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+238	麻辣牛肉煲	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+239	宫保蘑菇面	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+240	凉拌米饭饼	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+241	铁板鸡翅卷	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+242	铁板牛肉配鸡肉面	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+243	凉拌土豆片	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+244	爆炒牛肉卷	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+245	铁板羊肉配鸡蛋球	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+246	椒盐青菜面	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+247	葱爆鸡肉配虾仁饼	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+248	葱爆螃蟹卷	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+249	干煸猪肉配豆腐面	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+250	麻辣鸭肉卷	2025-11-01 11:35:17.593025	MEDIUM_SPICY	t	f
+251	蒜蓉鸡蛋球	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+252	椒盐贝类饼	2025-11-01 11:35:17.593025	MEDIUM_SPICY	t	f
+253	清蒸虾仁面	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+254	清蒸贝类饭	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+255	糖醋蘑菇煲	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+256	宫保虾仁配米饭面	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+257	清蒸鸡翅饭	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+258	油炸豆腐汤	2025-11-01 11:35:17.593025	MEDIUM_SPICY	t	f
+259	葱爆青菜配贝类粥	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+260	水煮豆腐粥	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+261	白灼鱼肉饼	2025-11-01 11:35:17.593025	MEDIUM_SPICY	t	f
+262	酱爆猪肉丝	2025-11-01 11:35:17.593025	NOT_SPICY	t	f
+263	凉拌鸡肉配面条球	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+264	酱爆贝类卷	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+265	爆炒鸡肉片	2025-11-01 11:35:17.593025	EXTRA_SPICY	t	f
+266	红烧羊肉配牛肉块	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+267	椒盐鸭肉面	2025-11-01 11:35:17.593025	NOT_SPICY	t	f
+268	凉拌鸡翅饼	2025-11-01 11:35:17.593025	EXTRA_SPICY	t	f
+269	椒盐羊肉饼	2025-11-01 11:35:17.593025	EXTRA_SPICY	t	f
+270	椒盐茄子煲	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+271	麻辣茄子球	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+272	水煮鸭肉汤	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+273	蒜蓉螃蟹配米饭球	2025-11-01 11:35:17.593025	NOT_SPICY	t	f
+274	铁板猪肉球	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+275	酱爆鸭肉片	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+276	白灼面条配鸡翅饭	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+277	铁板蘑菇配鸡蛋拼盘	2025-11-01 11:35:17.593025	NOT_SPICY	t	f
+278	铁板猪肉配鸡蛋煲	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+279	鱼香鸭肉配豆腐片	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+280	凉拌面条卷	2025-11-01 11:35:17.593025	EXTRA_SPICY	t	f
+281	椒盐鸡翅饭	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+282	爆炒排骨片	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+283	麻辣牛肉面	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+284	干煸螃蟹	2025-11-01 11:35:17.593025	MEDIUM_SPICY	t	f
+285	清蒸鸡翅块	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+286	麻辣排骨拼盘	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+287	白灼青菜面	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+288	椒盐羊肉球	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+289	油炸土豆配面条	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+290	白灼贝类配茄子饭	2025-11-01 11:35:17.593025	NOT_SPICY	f	f
+291	椒盐鸡蛋卷	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+292	油炸排骨配蘑菇块	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+293	葱爆米饭片	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+294	鱼香青菜煲	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+295	爆炒豆腐粥	2025-11-01 11:35:17.593025	EXTRA_SPICY	t	f
+296	爆炒鸡蛋	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+297	干煸米饭饭	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+298	蒜蓉蘑菇配鸭肉面	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+299	爆炒米饭卷	2025-11-01 11:35:17.593025	MEDIUM_SPICY	f	f
+300	清蒸虾仁球	2025-11-01 11:35:17.593025	EXTRA_SPICY	f	f
+1	糖醋螃蟹配虾仁	2025-11-01 11:35:17.577806	NOT_SPICY	f	t
+\.
+
+
+--
+-- TOC entry 4914 (class 0 OID 16432)
+-- Dependencies: 219
+-- Data for Name: users; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.users (id, password) FROM stdin;
+18964632172	huanglefan2003
+18964632171	asdfghjkl
+\.
+
+
+--
+-- TOC entry 4923 (class 0 OID 0)
+-- Dependencies: 217
+-- Name: menu_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.menu_id_seq', 300, true);
+
+
+--
+-- TOC entry 4766 (class 2606 OID 16462)
+-- Name: databasechangeloglock databasechangeloglock_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.databasechangeloglock
+    ADD CONSTRAINT databasechangeloglock_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4760 (class 2606 OID 16419)
+-- Name: menu menu_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.menu
+    ADD CONSTRAINT menu_name_key UNIQUE (name);
+
+
+--
+-- TOC entry 4762 (class 2606 OID 16417)
+-- Name: menu menu_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.menu
+    ADD CONSTRAINT menu_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4764 (class 2606 OID 16444)
+-- Name: users user_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT user_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4758 (class 1259 OID 16425)
+-- Name: idx_menu_name_unique; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE UNIQUE INDEX idx_menu_name_unique ON public.menu USING btree (name) WHERE (is_deleted = false);
+
+
+-- Completed on 2025-12-22 16:28:40
+
+--
+-- PostgreSQL database dump complete
+--
+

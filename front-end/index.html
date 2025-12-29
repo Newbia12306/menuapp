@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <script src="welcome.js"></script>
+    <link rel="stylesheet" href="sheet.css">
+    <script src="auth.js"></script>
+</head>
+
+<body>
+
+    <div style="text-align: center; margin: 20px 0;">
+        <a href="orderDish.html"
+            style="padding: 10px 20px; background: #28a745; color: white; text-decoration: none; border-radius: 4px;">
+            点菜
+        </a>
+    </div>
+    <div style="text-align: center; margin: 20px 0;">
+        <a href="addDish.html"
+            style="padding: 10px 20px; background: #28a745; color: white; text-decoration: none; border-radius: 4px;">
+            加菜
+        </a>
+    </div>
+
+    <div class="menu-header">
+        <h1>家庭菜单</h1>
+    </div>
+    <div style="text-align: center; margin: 20px 0;">
+        <button onclick="loadSortedMenu('spicy')"
+            style="padding: 10px 20px; margin: 0 5px; background: #000000; color: white; border: none; border-radius: 4px; cursor: pointer;">
+            🌶️ 辣度排序
+        </button>
+        <button onclick="loadSortedMenu('signature')"
+            style="padding: 10px 20px; margin: 0 5px; background: #000000; color: white; border: none; border-radius: 4px; cursor: pointer;">
+            ⭐ 招牌菜排序
+        </button>
+    </div>
+
+    <div id="menuContainer"></div>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function () {
+            // 检查是否有 token
+            const isValid = await validateToken();
+
+            if (isValid) {
+                // 只有token有效才加载菜单
+                loadMenu('default', 1);
+            }
+        });
+
+
+        let currentPage = 1;
+        let currentSortType = 'default';
+        let totalPages = 1;
+
+
+        // 调用REST API获取菜单数据
+        async function loadMenu(sortType = 'default', page = 1) {
+            const menuContainer = document.getElementById('menuContainer');
+
+            try {
+                const params = new URLSearchParams({
+                    sort: sortType,
+                    page: page,
+                });
+
+                // 获取 token
+                const token = localStorage.getItem('token');
+
+                // 检查 token
+                if (!token) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+
+                const response = await fetch(`/api/dishes?${params}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                // 检查HTTP响应状态
+                if (!response.ok) {
+                    throw new Error(`网络响应异常: ${response.status}`);
+                }
+
+                // 解析JSON数据
+                const result = await response.json();
+                console.log('菜品数据：', result);
+
+                const dishes = result.dishes;
+                currentPage = result.currentPage;
+                totalPages = result.totalPages;
+
+                // 显示菜单
+                displayMenu(dishes);
+
+            } catch (error) {
+                // 错误处理
+                console.error('获取菜单失败:', error);
+                menuContainer.innerHTML = `
+                <div class="error">
+                    <h3>加载失败</h3>
+                    <p>${error.message}</p>
+                    <p>请确保Spring Boot服务正在 http://localhost:8081 运行</p>
+                </div>
+            `;
+            }
+        }
+        function getSpicyIcons(spicyLevel) {
+            const icons = {
+                'NOT_SPICY': '',
+                'MEDIUM_SPICY': '🌶️',
+                'EXTRA_SPICY': '🌶️🌶️'
+            };
+            return icons[spicyLevel] || '';
+        }
+        function getSpicyDisplayName(level) {
+            const spicyNames = {
+                'NOT_SPICY': '不辣',
+                'MEDIUM_SPICY': '中辣',
+                'EXTRA_SPICY': '重辣'
+            };
+            return spicyNames[level] || level;
+        }
+
+        // 显示菜单函数
+        function displayMenu(dishes) {
+            const menuContainer = document.getElementById('menuContainer');
+
+            // 动态生成表格HTML
+            const menuHTML = `
+            <table class="menu-table">
+                <!-- 表头行 -->
+                <thead>
+                    <tr>
+                        <th>菜品名称</th>
+                        <th>辣度</th>
+                        <th>招牌菜</th>
+                    </tr>
+                </thead>
+                <!-- 数据行 -->
+                <tbody>
+                    ${dishes.map(dish => `
+                        <tr>
+                            <td class="dish-name">${dish.name}</td>
+                            <td class="spicy-level" title="${getSpicyDisplayName(dish.spicy)}">
+                                ${getSpicyIcons(dish.spicy)}
+                            </td>
+                            <td class="signature">
+                                ${dish.isSignature ? '✅' : ''}
+                            </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+
+            <div class = "pagination">
+                <button
+                    class = "pagination-btn"
+                    onclick = "previousPage()"
+                    ${currentPage === 1 ? 'disabled' : ''}
+                >
+                上一页
+                </button>
+
+                <span class = "page-info">
+                    第${currentPage}页，共${totalPages}页
+                </span>
+
+                <button
+                    class= "pagination-btn"
+                    onclick = "nextPage()"
+                    ${currentPage === totalPages ? 'disabled' : ''}
+                >
+                下一页
+                </button>
+            </div>
+        
+        `;
+
+            menuContainer.innerHTML = menuHTML;
+        }
+        function loadSortedMenu(sortType) {
+            currentSortType = sortType;
+            loadMenu(sortType, 1);
+        }
+
+        function previousPage() {
+            if (currentPage > 1) {
+                loadMenu(currentSortType, currentPage - 1);
+                const menuContainer = document.getElementById('menuContainer');
+                menuContainer.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        function nextPage() {
+            if (currentPage < totalPages) {
+                loadMenu(currentSortType, currentPage + 1);
+                const menuContainer = document.getElementById('menuContainer');
+                menuContainer.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+    </script>
+
+    <div id="footer-container"></div>
+
+    <script>
+        // 动态加载页脚
+        fetch('footer.html')
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById('footer-container').innerHTML = data;
+            });
+    </script>
+
+</body>
+
+</html>
